@@ -1,0 +1,102 @@
+﻿/* 🎬 Estilo general */
+body {
+    background-color: #121212;
+    color: #ffffff;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+}
+
+/* Títulos */
+h1 {
+    color: #facc15; /* Amarillo brillante para diferenciar edición */
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+h4 {
+    color: #e5e5e5;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+hr {
+    border: 1px solid #333;
+    margin-bottom: 20px;
+}
+
+/* Contenedor del formulario */
+.row {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    margin:100px;
+}
+
+.col-md-4 {
+    background: #1e1e1e;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    width: 100%;
+    max-width: 450px;
+}
+
+/* Labels */
+label {
+    font-weight: bold;
+    color: #ddd;
+}
+
+/* Inputs */
+.form-control {
+    background: #2a2a2a;
+    border: 1px solid #444;
+    color: #fff;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 12px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .form-control:focus {
+        border-color: #facc15;
+        box-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
+        outline: none;
+    }
+
+/* Validaciones */
+.text-danger {
+    font-size: 0.9rem;
+    color: #ff6b6b !important;
+}
+
+/* Botón de guardar */
+.btn-primary {
+    background-color: #facc15;
+    border: none;
+    font-weight: bold;
+    padding: 10px 18px;
+    border-radius: 6px;
+    width: 100%;
+    color: #000;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+    .btn-primary:hover {
+        background-color: #eab308;
+        transform: scale(1.05);
+    }
+
+/* Link volver */
+a {
+    display: inline-block;
+    margin-top: 15px;
+    color: #bbb;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+    a:hover {
+        color: #facc15;
+    }

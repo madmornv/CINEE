@@ -1,0 +1,103 @@
+﻿@model IEnumerable<CINEE.Models.Pelicula>
+@section Styles {
+    <link rel="stylesheet" href="~/css/HOME.css" />
+}
+
+@{
+    ViewData["Title"] = "Cartelera";
+}
+
+
+
+
+<div class="home-hero text-center mb-5">
+    <h2 class="home-title">🎬 Bienvenido a la Cartelera</h2>
+    <p class="home-subtitle">Descubre las mejores películas, vota y disfruta de tu experiencia en cine.</p>
+</div>
+
+<!-- 🔍 Formulario de búsqueda y filtro -->
+<form method="get" asp-controller="Home" asp-action="Index" class="row g-3 mb-4 search-bar">
+    <div class="col-md-6">
+        <input type="text" name="search" value="@Context.Request.Query["search"]"
+               class="form-control" placeholder="Buscar por título..." />
+    </div>
+    <div class="col-md-4">
+        <select name="genero" class="form-select">
+            <option value="">-- Todos los géneros --</option>
+            @foreach (var g in (ViewBag.Generos as List<string> ?? new List<string>()))
+            {
+                <option value="@g" selected="@(Context.Request.Query["genero"] == g)">@g</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-red w-100">Filtrar</button>
+    </div>
+</form>
+
+@Html.AntiForgeryToken()
+
+<div class="row">
+    @foreach (var pelicula in Model)
+    {
+        <div class="col-sm-6 col-md-4 mb-4">
+            <div class="movie-card h-100">
+                <div class="poster-wrapper">
+                    <img src="@pelicula.PosterUrl" class="card-img-top" alt="@pelicula.Titulo" />
+                </div>
+                <div class="card-body text-center">
+                    <h5 class="movie-title">@pelicula.Titulo</h5>
+                    <p class="movie-sinopsis">@pelicula.Sinopsis</p>
+
+                    <!-- Estrellas -->
+                    <div class="rating" data-pelicula="@pelicula.Id">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <span class="star" data-valor="@i">★</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+    document.querySelectorAll('.rating').forEach(ratingDiv => {
+        const stars = ratingDiv.querySelectorAll('.star');
+
+        stars.forEach(star => {
+            // Hover dinámico
+            star.addEventListener('mouseenter', () => {
+                const valor = parseInt(star.dataset.valor);
+                stars.forEach(s => s.classList.toggle('filled', parseInt(s.dataset.valor) <= valor));
+            });
+
+            star.addEventListener('mouseleave', () => {
+                stars.forEach(s => s.classList.remove('filled'));
+            });
+
+            // Click para votar
+            star.addEventListener('click', () => {
+                const rating = star.dataset.valor;
+                const peliculaId = ratingDiv.dataset.pelicula;
+
+                fetch('/Calificacions/Votar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({ peliculaId: peliculaId, puntuacion: rating })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.mensaje);
+                    location.reload();
+                });
+            });
+        });
+    });
+</script>

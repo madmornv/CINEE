@@ -1,0 +1,118 @@
+﻿
+.star {
+    font-size: 18px;
+    color: #ddd;
+}
+
+.star.filled {
+    color: gold;
+}
+
+/* === General === */
+body {
+    background: black;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* === Botones de navegación === */
+.btn {
+    font-weight: 600;
+    transition: transform 0.3s, background 0.3s;
+}
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+/* === Tarjetas === */
+.card {
+    background: #1a1a1a;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    color: #fff;
+}
+
+    
+
+    /* === Títulos === */
+    .card h2,
+    .card h3 {
+        font-weight: 700;
+        color: #fff;
+    }
+
+/* === Tabla de estadísticas === */
+.table {
+    background: #5E5959;
+    color: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+    .table td, .table th {
+        vertical-align: middle;
+    }
+
+/* === Ranking (Lista de top 5) === */
+.list-group-item {
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    margin-bottom: 5px;
+    transition: transform 0.3s, background 0.3s;
+}
+
+    .list-group-item:hover {
+        background: #333;
+        transform: translateX(4px);
+    }
+
+/* === Estrellas === */
+.star {
+    font-size: 22px;
+    color: white;
+    cursor: pointer;
+    transition: color 0.3s, transform 0.2s;
+}
+
+    .star:hover {
+        transform: scale(1.2);
+    }
+
+    .star.filled {
+        color: gold;
+    }
+
+/* === Gráfica === */
+#top5Chart {
+    max-height: 400px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+}
+
+/* Estilo general de tooltips y labels de Chart.js */
+.chartjs-tooltip {
+    background: #222 !important;
+    color: #ddd !important;
+    border: 1px solid #36a2eb !important;
+    border-radius: 6px !important;
+    padding: 6px 10px !important;
+}
+
+/* Ejes de Chart.js */
+.chart-axis text {
+    fill: #ccc !important;
+    font-size: 12px;
+}
+
+/* Grid de la gráfica */
+.chart-grid line {
+    stroke: #333 !important;
+}
+
+
+

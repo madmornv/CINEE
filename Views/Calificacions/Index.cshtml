@@ -1,0 +1,171 @@
+﻿@model IEnumerable<CINEE.Models.Pelicula>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/CALIFICACION.index.css" />
+}
+
+<div class="container mt-4">
+
+    <!-- Botones de navegación -->
+    <div class="text-center mb-4">
+        <button class="btn btn-outline-primary m-2" onclick="scrollToSection('tabla')">🎬 Películas</button>
+        <button class="btn btn-outline-success m-2" onclick="scrollToSection('ranking')">🏆 Ranking</button>
+        <button class="btn btn-outline-info m-2" onclick="scrollToSection('grafica')">📊 Gráfica</button>
+    </div>
+
+    <!-- TABLA DE PELÍCULAS -->
+    <div id="tabla" class="card shadow-sm p-3 mb-5 rounded">
+        <h2 class="text-center mb-3">📊 Estadísticas de Calificaciones</h2>
+
+        <table class="table table-hover table-striped table-bordered text-center align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Película</th>
+                    <th>Total de Votos</th>
+                    <th>Promedio</th>
+                    <th>⭐1</th>
+                    <th>⭐2</th>
+                    <th>⭐3</th>
+                    <th>⭐4</th>
+                    <th>⭐5</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var totalVotos = p.Calificaciones?.Count() ?? 0;
+                    var promedio = p.Calificaciones?.Any() == true ? Math.Round(p.Calificaciones.Average(c => c.Puntuacion), 2) : 0;
+                    <tr>
+                        <td>@p.Titulo</td>
+                        <td>@totalVotos</td>
+                        <td>@promedio</td>
+                        <td>@p.Calificaciones?.Count(c => c.Puntuacion == 1)</td>
+                        <td>@p.Calificaciones?.Count(c => c.Puntuacion == 2)</td>
+                        <td>@p.Calificaciones?.Count(c => c.Puntuacion == 3)</td>
+                        <td>@p.Calificaciones?.Count(c => c.Puntuacion == 4)</td>
+                        <td>@p.Calificaciones?.Count(c => c.Puntuacion == 5)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- RANKING -->
+    <div id="ranking" class="card shadow-sm p-3 mb-5 rounded">
+        <h2 class="text-center mb-3">🏆 Top 5 Películas</h2>
+        <ul class="list-group">
+            @foreach (var p in Model.OrderByDescending(p => p.Calificaciones.Any() ? p.Calificaciones.Average(c => c.Puntuacion) : 0).Take(5))
+            {
+                var promedio = p.Calificaciones?.Any() == true ? Math.Round(p.Calificaciones.Average(c => c.Puntuacion), 2) : 0;
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    @p.Titulo
+                    <span>
+                        Promedio: @promedio
+                        <span>
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <span class="star @(i <= Math.Round(promedio) ? "filled" : "")">★</span>
+                            }
+                        </span>
+                    </span>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <!-- GRÁFICA -->
+    <div id="grafica" class="card shadow-sm p-3 mb-5 rounded">
+        <h3 class="text-center mb-3">📊 Top 5 Películas Mejor Votadas</h3>
+        <canvas id="top5Chart"></canvas>
+    </div>
+
+</div>
+
+<!-- LIBRERÍA -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let chart;
+
+    async function cargarGrafica() {
+        const res = await fetch('/Calificacions/GetTop5');
+        const data = await res.json();
+
+        const labels = data.map(p => p.titulo);
+        const valores = data.map(p => p.promedio);
+
+        if (chart) {
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = valores;
+            chart.update();
+        } else {
+            const ctx = document.getElementById('top5Chart').getContext('2d');
+
+            // 🎨 Gradiente HD
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, '#36a2eb');
+            gradient.addColorStop(1, '#004080');
+
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Promedio de Calificación ⭐',
+                        data: valores,
+                        backgroundColor: gradient,
+                        borderRadius: 8,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white',
+                                font: { size: 14, weight: 'bold' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#222',
+                            titleColor: '#fff',
+                            bodyColor: '#ddd',
+                            borderColor: '#36a2eb',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#ccc' },
+                            grid: { color: '#333' }
+                        },
+                        y: {
+                            ticks: { color: '#ccc' },
+                            grid: { color: '#333' },
+                            beginAtZero: true,
+                            max: 5
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Cargar al inicio
+    cargarGrafica();
+
+    // 🔄 Actualizar después de votar
+    async function actualizarGraficaDesdeVoto(nuevoTop5) {
+        const labels = nuevoTop5.map(p => p.titulo);
+        const valores = nuevoTop5.map(p => p.promedio);
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = valores;
+        chart.update();
+    }
+
+    // Scroll suave
+    function scrollToSection(id) {
+        document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
